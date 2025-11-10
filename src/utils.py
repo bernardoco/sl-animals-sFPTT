@@ -9,11 +9,11 @@ import torch
 from torch import nn
 
 
-def save_checkpoint(state, is_best, prefix, filename):
-    print("saving at ", prefix + filename)
-    torch.save(state, prefix + filename)
+def save_checkpoint(state, is_best, prefix):
+    print("saving at ", prefix)
+    torch.save(state, prefix)
     if is_best:
-        shutil.copyfile(prefix + filename, prefix + "_model_best.pth.tar")
+        shutil.copyfile(prefix, prefix + "_model_best.pth.tar")
 
 
 def count_parameters(model):

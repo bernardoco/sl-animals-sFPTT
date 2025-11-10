@@ -29,7 +29,7 @@ class AnimalsDvsSliced(Dataset):
         np.random.seed(seed)
         self.files = os.listdir(self.sliced_path)
 
-        users = list(set([file.split("_")[0] for file in self.files]))
+        users = sorted(list(set([file.split("_")[0] for file in self.files])))
         if shuffle:
             np.random.shuffle(users)
 

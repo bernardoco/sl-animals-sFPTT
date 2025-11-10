@@ -404,7 +404,6 @@ for fold in range(folds):
             },
             is_best,
             prefix=prefix,
-            filename=args.model,
         )
 
         all_test_losses.append(test_loss)
