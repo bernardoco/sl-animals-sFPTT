@@ -1,3 +1,4 @@
+import importlib
 import sys
 import time
 from datetime import datetime
@@ -7,11 +8,8 @@ import torch
 import torch.nn.functional as F
 import torch.optim as optim
 
-from models.snn_sota_LIF4_dvs_gesture_v4 import SeqModel
 from dataset import data_generator
 import utils
-
-model = "snn_sota_LIF4_dvs_gesture_v4"
 
 
 def get_stats_named_params(model):
@@ -232,7 +230,7 @@ def train(
                 f"lr: {lr:.6f}\tLoss: {train_loss / args.log_interval:.6f}\t"
                 f"Oracle: {total_oracle_loss / args.log_interval:.6f}\tClf: {total_clf_loss / args.log_interval:.6f}\t"
                 f"Reg: {total_regularizaton_loss / args.log_interval:.6f}\tFr: {np.mean(fr_mean):.6f}\tSteps: {steps}"
-                )
+            )
             train_loss = 0
             total_clf_loss = 0
             total_regularizaton_loss = 0
@@ -240,12 +238,15 @@ def train(
 
             sys.stdout.flush()
 
+
 parser = utils.init_argparse()
 args = parser.parse_args()
 now = datetime.today().strftime("%Y-%m-%d_%H:%M")
 
 args.cuda = True
-exp_name = "-".join([model, args.dataset, "nhid", str(args.nhid), "optim", args.optim, now])
+exp_name = "-".join(
+    [args.model, "nhid", str(args.nhid), "lr", str(args.lr), "optim", args.optim, now]
+)
 
 if args.permute:
     exp_name += "-perm-" + str(args.permute)
@@ -270,10 +271,11 @@ args.device = device
 
 # Set the random seed manually for reproducibility.
 torch.manual_seed(args.seed)
+torch.cuda.manual_seed(args.seed)
+
 torch.set_default_tensor_type("torch.FloatTensor")
 if torch.cuda.is_available():
     torch.set_default_tensor_type("torch.cuda.FloatTensor")
-    torch.cuda.manual_seed(args.seed)
 
 
 all_scores = []
@@ -304,6 +306,7 @@ for fold in range(folds):
     optimizer = None
     lr = args.lr
 
+    SeqModel = getattr(importlib.import_module(f"models.{args.model}"), "SeqModel")
     model = SeqModel(
         ninp=[2, 128, 128],
         nhid=args.nhid,
@@ -401,7 +404,7 @@ for fold in range(folds):
             },
             is_best,
             prefix=prefix,
-            filename=model
+            filename=args.model,
         )
 
         all_test_losses.append(test_loss)

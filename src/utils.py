@@ -179,9 +179,6 @@ def init_argparse():
         "--permute", action="store_true", help="use permuted dataset (default: False)"
     )
     parser.add_argument(
-        "--dataset", type=str, default="CIFAR-10", help="dataset to use"
-    )
-    parser.add_argument(
         "--dataroot", type=str, default="./data/", help="root location of the dataset"
     )
 

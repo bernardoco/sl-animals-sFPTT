@@ -1,0 +1,23 @@
+2025-11-10 09:41:06,670 - trainer - INFO - Args: Namespace(alpha=0.1, beta=0.5, rho=0.0, lmbda=2.0, debias=False, K=1, model='snn_sota_LIF4_dvs_gesture_v4', emsize=256, nlayers=1, bptt=300, tied=False, n_experts=15, nhid=258, nhidlast=620, lr=0.0005, clip=1.0, epochs=400, folds=4, parts=10, T=20, batch_size=32, small_batch_size=-1, max_seq_len_delta=40, eval_batch_size=10, resume='', dropout=0.05, dropouti=0.2, dropoutl=0.29, wdrop=0.1, dropouth=0.2, dropoute=0, wnorm=True, temporalwdrop=True, wdecay=0.0, seed=1111, nonmono=5, log_interval=16, optim='SGD', when=[10, 20, 40, 80, 120, 150], load='', save='./models_ckp/', per_ex_stats=False, permute=False, dataroot='./data/', cuda=True)
+2025-11-10 09:41:06,670 - trainer - INFO - Exp_name = snn_sota_LIF4_dvs_gesture_v4-nhid-258-lr-0.0005-optim-SGD-2025-11-10_09:41
+2025-11-10 09:41:06,670 - trainer - INFO - Prefix = ./models_ckp/snn_sota_LIF4_dvs_gesture_v4-nhid-258-lr-0.0005-optim-SGD-2025-11-10_09:41
+2025-11-10 09:41:06,777 - trainer - INFO - Starting fold 1/4
+2025-11-10 09:41:08,269 - trainer - INFO - Optimizer = SGD (
+Parameter Group 0
+    dampening: 0
+    differentiable: False
+    foreach: None
+    fused: None
+    initial_lr: 0.0005
+    lr: 0.0005
+    maximize: False
+    momentum: 0.9
+    nesterov: False
+    weight_decay: 0.0
+)
+2025-11-10 09:41:08,269 - trainer - INFO - Model total parameters: 12879115
+2025-11-10 09:42:26,023 - trainer - INFO - Fold: 1/4 Train Epoch: 1 [512/855 (62%)]	lr: 0.000500	Loss: 34.675834	Oracle: 1.577874	Clf: 33.098591	Reg: -0.000631	Fr: 0.162208	Steps: 340
+2025-11-10 09:43:21,617 - trainer - INFO - Test set: Average loss: 2.9663, Accuracy: 16/266 (6.015%)
+2025-11-10 09:43:21,617 - trainer - INFO - time taken = 133.33592748641968
+2025-11-10 09:43:21,618 - trainer - INFO - Current best: 6.02%
+
