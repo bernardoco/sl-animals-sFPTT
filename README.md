@@ -14,16 +14,17 @@ The goal of this research is to evaluate training efficiency and recognition per
 ### Base Method (sFPTT)
 This project is based on the original implementation by Bojang Yin:
 
-> Yin B., Corradi F. & Bohté S. M., *Accurate online training of dynamical spiking neural networks through Forward Propagation Through Time* 
-> https://www.nature.com/articles/s42256-023-00650-4
-> GitHub: https://github.com/byin-cwi/sFPTT
+> Yin B., Corradi F. & Bohté S. M., (2023)  
+> [*Accurate online training of dynamical spiking neural networks through Forward Propagation Through Time*](https://www.nature.com/articles/s42256-023-00650-4)  
+> *Nature Machine Intelligence (2023)*  
+> [GitHub](https://github.com/byin-cwi/sFPTT)
 
 ### Dataset (SL-Animals-DVS)
 The dataset used in this project is:
 
-> Dinc, A., et al., **SL-Animals-DVS: A neuromorphic dataset for sign language recognition**,  
-> *Pattern Analysis and Applications (PAA), 2021.*  
-> https://link.springer.com/article/10.1007/s10044-021-01011-w
+> Vasudevan, A., et al., (2021)  
+> [*SL-Animals-DVS: A neuromorphic dataset for sign language recognition*](https://link.springer.com/article/10.1007/s10044-021-01011-w)  
+> *Pattern Analysis and Applications (PAA)*
 
 ---
 
@@ -37,6 +38,6 @@ The dataset used in this project is:
 ---
 
 ## Author
-Bernardo Oradovschi
-M.Sc. Candidate in Electrical Engineering (Artificial Intelligence)
+Bernardo Oradovschi\
+M.Sc. Candidate in Electrical Engineering (Artificial Intelligence)\
 Universidade Federal do Rio de Janeiro (UFRJ)
