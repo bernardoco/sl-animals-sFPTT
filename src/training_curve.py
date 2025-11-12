@@ -6,8 +6,9 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-log_files = [file[:-4] for file in os.listdir("./logs") if file.endswith(".log")]
-plot_files = [file[:-4] for file in os.listdir("./logs") if file.endswith(".png")]
+path = os.path.join(Path(__file__).parent.resolve(), "logs")
+log_files = [file[:-4] for file in os.listdir(path) if file.endswith(".log")]
+plot_files = [file[:-4] for file in os.listdir(path) if file.endswith(".png")]
 
 update = [file for file in log_files if file not in plot_files]
 
@@ -19,18 +20,18 @@ acc_pattern = re.compile(r"Accuracy: (\d+)/(\d+) \(([0-9.]+)%\)")
 for file in update:
     test_losses = []
     test_accuracies = []
-    with open("./logs/"+file+".log", mode="r") as f:
+    with open(os.path.join(path, file+".log"), mode="r") as f:
         for line in f:
-                # Find loss values
-                loss_match = loss_pattern.search(line)
-                if loss_match:
-                    test_losses.append(float(loss_match.group(1)))
+            # Find loss values
+            loss_match = loss_pattern.search(line)
+            if loss_match:
+                test_losses.append(float(loss_match.group(1)))
 
-                # Find accuracy values
-                acc_match = acc_pattern.search(line)
-                if acc_match:
-                    # group(3) contains the percentage accuracy
-                    test_accuracies.append(float(acc_match.group(3)))
+            # Find accuracy values
+            acc_match = acc_pattern.search(line)
+            if acc_match:
+                # group(3) contains the percentage accuracy
+                test_accuracies.append(float(acc_match.group(3)))
 
     # --- Plot with two y-axes ---
     fig, ax1 = plt.subplots(figsize=(8, 5))
@@ -50,5 +51,5 @@ for file in update:
 
     plt.title("Test Loss and Accuracy per Epoch")
     fig.tight_layout()
-    plt.savefig("./logs/"+file+".png", bbox_inches="tight")
-    print(f"Saved plot: {Path('./logs/'+file+'.png').resolve()}")
+    plt.savefig(os.path.join(path, file+".png"), bbox_inches="tight")
+    print("Saved plot:", Path(os.path.join(path, file+'.png')).resolve())

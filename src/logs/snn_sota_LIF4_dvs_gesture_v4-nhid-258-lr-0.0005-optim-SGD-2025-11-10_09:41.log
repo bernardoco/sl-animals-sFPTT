@@ -21,3 +21,43 @@ Parameter Group 0
 2025-11-10 09:43:21,617 - trainer - INFO - time taken = 133.33592748641968
 2025-11-10 09:43:21,618 - trainer - INFO - Current best: 6.02%
 
+2025-11-10 09:44:21,720 - trainer - INFO - Fold: 1/4 Train Epoch: 2 [512/855 (62%)]	lr: 0.000500	Loss: 34.563439	Oracle: 1.572756	Clf: 32.991065	Reg: -0.000382	Fr: 0.161502	Steps: 860
+2025-11-10 09:45:03,531 - trainer - INFO - Test set: Average loss: 2.9569, Accuracy: 19/266 (7.143%)
+2025-11-10 09:45:03,532 - trainer - INFO - time taken = 101.75657892227173
+2025-11-10 09:45:03,532 - trainer - INFO - Current best: 7.14%
+
+2025-11-10 09:46:04,859 - trainer - INFO - Fold: 1/4 Train Epoch: 3 [512/855 (62%)]	lr: 0.000500	Loss: 34.570698	Oracle: 1.571529	Clf: 32.999524	Reg: -0.000355	Fr: 0.160938	Steps: 1380
+2025-11-10 09:46:46,213 - trainer - INFO - Test set: Average loss: 2.9475, Accuracy: 14/266 (5.263%)
+2025-11-10 09:46:46,213 - trainer - INFO - time taken = 102.52953553199768
+2025-11-10 09:46:46,213 - trainer - INFO - Current best: 7.14%
+
+2025-11-10 09:47:48,691 - trainer - INFO - Fold: 1/4 Train Epoch: 4 [512/855 (62%)]	lr: 0.000500	Loss: 34.491602	Oracle: 1.571061	Clf: 32.920791	Reg: -0.000250	Fr: 0.161111	Steps: 1900
+2025-11-10 09:48:30,362 - trainer - INFO - Test set: Average loss: 2.9747, Accuracy: 13/266 (4.887%)
+2025-11-10 09:48:30,362 - trainer - INFO - time taken = 104.04728055000305
+2025-11-10 09:48:30,362 - trainer - INFO - Current best: 7.14%
+
+2025-11-10 09:49:30,645 - trainer - INFO - Fold: 1/4 Train Epoch: 5 [512/855 (62%)]	lr: 0.000500	Loss: 34.501666	Oracle: 1.570797	Clf: 32.931111	Reg: -0.000242	Fr: 0.161357	Steps: 2420
+2025-11-10 09:50:11,683 - trainer - INFO - Test set: Average loss: 2.9533, Accuracy: 11/266 (4.135%)
+2025-11-10 09:50:11,683 - trainer - INFO - time taken = 101.22081112861633
+2025-11-10 09:50:11,683 - trainer - INFO - Current best: 7.14%
+
+2025-11-10 09:51:10,812 - trainer - INFO - Fold: 1/4 Train Epoch: 6 [512/855 (62%)]	lr: 0.000500	Loss: 34.481078	Oracle: 1.570659	Clf: 32.910621	Reg: -0.000203	Fr: 0.160058	Steps: 2940
+2025-11-10 09:51:50,700 - trainer - INFO - Test set: Average loss: 2.9398, Accuracy: 21/266 (7.895%)
+2025-11-10 09:51:50,700 - trainer - INFO - time taken = 98.89171719551086
+2025-11-10 09:51:50,701 - trainer - INFO - Current best: 7.89%
+
+2025-11-10 09:52:48,464 - trainer - INFO - Fold: 1/4 Train Epoch: 7 [512/855 (62%)]	lr: 0.000500	Loss: 34.495105	Oracle: 1.570545	Clf: 32.924817	Reg: -0.000257	Fr: 0.163123	Steps: 3460
+2025-11-10 09:53:28,196 - trainer - INFO - Test set: Average loss: 2.9513, Accuracy: 9/266 (3.383%)
+2025-11-10 09:53:28,196 - trainer - INFO - time taken = 97.3419075012207
+2025-11-10 09:53:28,196 - trainer - INFO - Current best: 7.89%
+
+2025-11-10 09:54:25,997 - trainer - INFO - Fold: 1/4 Train Epoch: 8 [512/855 (62%)]	lr: 0.000500	Loss: 34.488230	Oracle: 1.570509	Clf: 32.917931	Reg: -0.000210	Fr: 0.161069	Steps: 3980
+2025-11-10 09:55:05,927 - trainer - INFO - Test set: Average loss: 2.9498, Accuracy: 14/266 (5.263%)
+2025-11-10 09:55:05,928 - trainer - INFO - time taken = 97.63016319274902
+2025-11-10 09:55:05,928 - trainer - INFO - Current best: 7.89%
+
+2025-11-10 09:56:03,588 - trainer - INFO - Fold: 1/4 Train Epoch: 9 [512/855 (62%)]	lr: 0.000500	Loss: 34.490613	Oracle: 1.570474	Clf: 32.920339	Reg: -0.000200	Fr: 0.160572	Steps: 4500
+2025-11-10 09:56:43,620 - trainer - INFO - Test set: Average loss: 2.9648, Accuracy: 18/266 (6.767%)
+2025-11-10 09:56:43,620 - trainer - INFO - time taken = 97.59112071990967
+2025-11-10 09:56:43,620 - trainer - INFO - Current best: 7.89%
+

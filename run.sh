@@ -1,0 +1,3 @@
+python src/train_sl_animals.py --model snn_sota_LIF4_dvs_gesture_v4 --parts 100 --batch_size 32 --nhid 256 --lr 1e-3 --epochs 200 --optim Adam --log-interval 8 --folds 4 --T 20
+python src/train_sl_animals.py --model snn_sota_LIF4_dvs_gesture_v4 --parts 100 --batch_size 32 --nhid 512 --lr 1e-3 --epochs 200 --optim Adam --log-interval 8 --folds 4 --T 20
+python src/train_sl_animals.py --model snn_sota_LIF4_dvs_gesture_v4 --parts 100 --batch_size 32 --nhid 128 --lr 1e-3 --epochs 200 --optim Adam --log-interval 8 --folds 4 --T 20

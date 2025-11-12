@@ -73,18 +73,16 @@ def test(model, test_loader, logger):
     test_loss = 0
     correct = 0
 
-    for i, (data, target) in enumerate(test_loader):
+    for data, target in test_loader:
         if args.cuda:
             data, target = data.to(device), target.to(device)
         data = data.view(-1, seq_length, 2, 128, 128)
+        
         with torch.no_grad():
             model.eval()
             hidden = model.init_hidden(data.size(0))
-
             outputs, hidden, recon_loss = model(data, hidden)
-
             output = outputs[-1]
-            # output = torch.stack(outputs[-5:]).mean(dim=0)
 
             test_loss += F.nll_loss(output, target, reduction="sum").data.item()
             pred = output.data.max(1, keepdim=True)[1]
@@ -131,10 +129,6 @@ def train(
     fr_mean = []
     model.train()
 
-    PARTS = args.parts
-    T = seq_length
-    PARTS = T
-
     for batch_idx, (data, target) in enumerate(train_loader):
         if args.cuda:
             data, target = data.to(device), target.to(device)
@@ -143,8 +137,7 @@ def train(
         step = model.network.step
         Delta = torch.zeros(B, dtype=data.dtype, device=data.device)
 
-        _PARTS = PARTS
-        for p in range(_PARTS):
+        for p in range(args.sequence_length):
             if p == 0:
                 h = model.init_hidden(
                     data.size(0)
@@ -154,7 +147,7 @@ def train(
                     v.detach() for v in h
                 )  # detach the gradient from previous timestep
 
-            if p < PARTS - 1:
+            if p < args.sequence_length - 1:
                 if epoch < 10:
                     if args.per_ex_stats:
                         oracle_prob = estimatedDistribution[
@@ -175,7 +168,7 @@ def train(
             prob_out = F.softmax(h[-1], dim=1)
             output = F.log_softmax(h[-1], dim=1)
 
-            if p < PARTS - 1:
+            if p < args.sequence_length - 1:
                 with torch.no_grad():
                     filled_class = [0] * n_classes
                     n_filled = 0
@@ -195,10 +188,10 @@ def train(
 
             # clf_loss = (p+1)/(_PARTS)*F.nll_loss(output, target) # rnn
             # clf_loss = F.cross_entropy(output, target) # cnn
-            clf_loss = (p + 1) / (_PARTS) * F.cross_entropy(output, target)  # cnn
+            clf_loss = (p + 1) / (args.sequence_length) * F.cross_entropy(output, target)  # cnn
 
             oracle_loss = (
-                (1 - (p + 1) / (_PARTS)) * 1.0 * torch.mean(-oracle_prob * output)
+                (1 - (p + 1) / (args.sequence_length)) * 1.0 * torch.mean(-oracle_prob * output)
             )
 
             regularizer = get_regularizer_named_params(named_params, args, _lambda=1.0)
@@ -255,7 +248,7 @@ if args.per_ex_stats:
 if args.debias:
     exp_name += "-debias-"
 
-prefix = args.save + exp_name
+prefix = "./models_ckp/" + exp_name
 
 logger = utils.init_logger(exp_name)
 logger.setLevel("DEBUG")
@@ -263,6 +256,15 @@ logger.setLevel("DEBUG")
 logger.info("Args: {}".format(args))
 logger.info("Exp_name = " + exp_name)
 logger.info("Prefix = " + prefix)
+
+print(args.save_s3)
+
+if args.save_s3:
+    if not args.bucket:
+        logger.critical("Bucket name is required to save in S3")
+        raise "Bucket name is required to save in S3"
+    if utils.check_s3_access(args.bucket, logger):
+        logger.info(f"Successfully connected to S3 bucket {args.bucket}")
 
 
 torch.backends.cudnn.benchmark = True
@@ -284,7 +286,7 @@ for fold in range(folds):
     logger.info(f"Starting fold {fold+1}/{folds}")
     steps = 0
     train_loader, test_loader, seq_length, input_channels, n_classes = data_generator(
-        batch_size=args.batch_size, sequence_length=args.T, folds=args.folds, fold=fold
+        batch_size=args.batch_size, sequence_length=args.sequence_length, folds=args.folds, fold=fold
     )
 
     permute = torch.Tensor(
@@ -298,7 +300,7 @@ for fold in range(folds):
     if args.per_ex_stats:
         estimatedDistribution = torch.zeros(
             len(train_loader) * args.batch_size,
-            args.parts,
+            args.sequence_length,
             n_classes,
             dtype=torch.float,
         )
@@ -318,7 +320,7 @@ for fold in range(folds):
         temporalwdrop=args.temporalwdrop,
         wnorm=args.wnorm,
         n_timesteps=seq_length,
-        parts=args.parts,
+        parts=args.sequence_length,
     )
 
     total_params = utils.count_parameters(model)
@@ -415,3 +417,6 @@ for fold in range(folds):
 logger.info(
     f"Accuracy: {np.array(all_scores).mean():.2f}% +- {np.array(all_scores).std():.2f}"
 )
+
+if args.save_s3:
+    utils.upload_to_s3(args.bucket, logger)

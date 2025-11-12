@@ -2,11 +2,35 @@ import argparse
 import random
 import logging
 import shutil
+import os
+import json
 
-import numpy as np
+import boto3
+from botocore.client import ClientError
 import torch.nn.functional as F
 import torch
 from torch import nn
+
+
+def upload_to_s3(bucket_name, logger):
+    files = os.listdir("./logs/")
+    s3_client = boto3.client("s3")
+    for file in files:
+        s3_client.upload_file(file, bucket_name)
+        logger.info(f"File {file} successfully saved.")
+
+
+def check_s3_access(bucket_name, logger):
+    s3 = boto3.resource('s3')
+    bucket = s3.Bucket(bucket_name)
+    try:
+        s3.meta.client.head_bucket(Bucket=bucket.name)
+    except ClientError as e:
+        # The bucket does not exist or you have no access.
+        logger.critical("Error connecting to S3 bucket.")
+        logger.critical(e)
+        raise e
+    return True
 
 
 def save_checkpoint(state, is_best, prefix):
@@ -40,174 +64,15 @@ def init_logger(exp_name):
 
 def init_argparse():
     parser = argparse.ArgumentParser(description="Sequential Decision Making..")
-
-    parser.add_argument("--alpha", type=float, default=0.1, help="Alpha")
-    parser.add_argument("--beta", type=float, default=0.5, help="Beta")
-    parser.add_argument("--rho", type=float, default=0.0, help="Rho")
-    parser.add_argument("--lmbda", type=float, default=2.0, help="Lambda")
-    parser.add_argument("--debias", action="store_true", help="FedDyn debias algorithm")
-    parser.add_argument(
-        "--K", type=int, default=1, help="Number of iterations for debias algorithm"
-    )
-
-    parser.add_argument(
-        "--model",
-        type=str,
-        default="LSTM",
-        help="type of recurrent net (RNN_TANH, RNN_RELU, LSTM, GRU)",
-    )
-    parser.add_argument(
-        "--emsize", type=int, default=256, help="size of word embeddings"
-    )
-    parser.add_argument("--nlayers", type=int, default=1, help="number of layers")  # 2,
-    parser.add_argument("--bptt", type=int, default=300, help="sequence length")  # 35,
-    parser.add_argument(
-        "--tied", action="store_true", help="tie the word embedding and softmax weights"
-    )
-
-    parser.add_argument("--n_experts", type=int, default=15, help="PTB-Word n_experts")
-    parser.add_argument(
-        "--nhid", type=int, default=256, help="number of hidden units per layer"
-    )
-    parser.add_argument(
-        "--nhidlast", type=int, default=620, help="number of hidden units per layer"
-    )
-    parser.add_argument(
-        "--lr", type=float, default=5e-3, help="initial learning rate (default: 4e-3)"
-    )
-    parser.add_argument(
-        "--clip", type=float, default=1.0, help="gradient clipping"  # 0.5,
-    )
-    parser.add_argument(
-        "--epochs", type=int, default=200, help="upper epoch limit (default: 200)"
-    )
-    parser.add_argument(
-        "--folds", type=int, default=1, help="number of folds (default: 1)"
-    )
-    parser.add_argument(
-        "--parts",
-        type=int,
-        default=10,
-        help="Parts to split the sequential input into (default: 10)",
-    )
-    parser.add_argument("--T", type=int, default=20, help="Frames of DVS")
-    parser.add_argument(
-        "--batch_size", type=int, default=128, metavar="N", help="batch size"
-    )
-    parser.add_argument(
-        "--small_batch_size", type=int, default=-1, metavar="N", help="batch size"
-    )
-    parser.add_argument(
-        "--max_seq_len_delta", type=int, default=40, metavar="N", help="batch size"
-    )
-    parser.add_argument(
-        "--eval_batch_size", type=int, default=10, metavar="N", help="batch size"
-    )
-
-    parser.add_argument(
-        "--resume", type=str, default="", help="path of model to resume"
-    )
-    parser.add_argument(
-        "--dropout",
-        type=float,
-        default=0.05,
-        help="output locked dropout (0 = no dropout)",
-    )
-    parser.add_argument(
-        "--dropouti",
-        type=float,
-        default=0.2,
-        help="input locked dropout (0 = no dropout)",
-    )
-    parser.add_argument(
-        "--dropoutl",
-        type=float,
-        default=0.29,
-        help="input locked dropout (0 = no dropout)",
-    )
-    parser.add_argument(
-        "--wdrop",
-        type=float,
-        default=0.1,
-        help="dropout applied to weights (0 = no dropout)",
-    )
-    parser.add_argument(
-        "--dropouth",
-        type=float,
-        default=0.2,
-        help="dropout applied to hidden layers (0 = no dropout)",
-    )
-    parser.add_argument(
-        "--dropoute",
-        type=float,
-        default=0,
-        help="dropout to remove words from embedding layer (0 = no dropout)",
-    )
-    parser.add_argument(
-        "--wnorm", action="store_false", help="use weight normalization (default: True)"
-    )
-    parser.add_argument(
-        "--temporalwdrop",
-        action="store_false",
-        help="only drop the temporal weights (default: True)",
-    )
-    parser.add_argument("--wdecay", type=float, default=0.0, help="weight decay")
-    parser.add_argument("--seed", type=int, default=1111, help="random seed")
-    parser.add_argument("--nonmono", type=int, default=5, help="random seed")
-    parser.add_argument(
-        "--log-interval", type=int, default=2 * 8, metavar="N", help="report interval"
-    )
-    parser.add_argument("--optim", type=str, default="Adam", help="optimizer to use")
-    parser.add_argument(
-        "--when",
-        nargs="+",
-        type=int,
-        default=[10, 20, 40, 80, 120, 150],  # [30,70,120],#[10,20,50, 75, 90],
-        help="When to decay the learning rate",
-    )
-    parser.add_argument("--load", type=str, default="", help="path to load the model")
-    parser.add_argument(
-        "--save", type=str, default="./models_ckp/", help="path to load the model"
-    )
-
-    parser.add_argument(
-        "--per_ex_stats",
-        action="store_true",
-        help="Use per example stats to compute the KL loss (default: False)",
-    )
-    parser.add_argument(
-        "--permute", action="store_true", help="use permuted dataset (default: False)"
-    )
-    parser.add_argument(
-        "--dataroot", type=str, default="./data/", help="root location of the dataset"
-    )
+    with open('arguments.json') as f:
+        arguments = json.load(f)
+    
+    for argument, params in arguments.items():
+        if "type" in params.keys():
+            params["type"] = eval(params["type"])
+        parser.add_argument(f"--{argument}", **params)
 
     return parser
-
-
-def save_convergence_plot(data, filename="add_task_1000.pdf"):
-    import matplotlib.pyplot as plt
-    from scipy.ndimage.filters import gaussian_filter1d
-
-    for key in data:
-        data[key] = gaussian_filter1d(data[key], sigma=2)
-
-    legends = []
-    f = plt.figure()
-    for label in data.keys():
-        losses = data[label]
-        plt.plot(1 + np.arange(len(losses)), losses)
-        legends.append(label)
-
-    plt.legend(legends, loc="upper right")
-    plt.title("Training Error")
-    plt.xlabel("Training Steps")
-    plt.ylabel("Mean Squared Error")
-    plt.ylim(0.0, 0.5)
-
-    # plt.show()
-    f.savefig(filename, bbox_inches="tight", dpi=1200)
-    plt.close()
 
 
 def get_xt(p, step, T, inputs):
@@ -241,7 +106,7 @@ def update_prob_estimates(
     seq_length,
     first_update=False,
 ):
-    PARTS = args.parts
+    PARTS = args.sequence_length
     model.eval()
 
     print("Find current distribution for each image...")

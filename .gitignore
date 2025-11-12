@@ -1,4 +1,7 @@
-data
+data/recordings
+data/sliced_recordings
+data/tags
+
 dvs128
 cache
 src/__pycache__
